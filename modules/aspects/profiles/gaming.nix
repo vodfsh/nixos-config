@@ -24,6 +24,7 @@
     programs.gamescope.package = pkgs.unstable.gamescope;
 
     environment.systemPackages = with pkgs; [
+      steamcmd
       lsfg-vk
       lsfg-vk-ui
 

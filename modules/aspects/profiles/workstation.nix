@@ -207,6 +207,8 @@
     home.packages = with pkgs; [
       ungoogled-chromium
 
+      teams-for-linux
+
       # youtube-music
 
       vesktop
