@@ -10,7 +10,7 @@
     };
   };
 
-  den.aspects.nautilus = {
+  den.aspects.reef = {
     includes = [
       den.aspects.common
       den.aspects.profiles._

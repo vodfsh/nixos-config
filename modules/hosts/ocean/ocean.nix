@@ -3,7 +3,7 @@
   den,
   ...
 }: {
-  den.aspects.home = {
+  den.aspects.ocean = {
     includes = [
       den.aspects.common
       den.aspects.profiles._
