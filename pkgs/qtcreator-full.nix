@@ -67,7 +67,9 @@ in
         --prefix CMAKE_PREFIX_PATH : "${qtEnv}" \
         --prefix PKG_CONFIG_PATH : "${qtEnv}/lib/pkgconfig:${qtEnv}/share/pkgconfig" \
         --prefix QT_PLUGIN_PATH : "${qtEnv}/${qt6.qtbase.qtPluginPrefix}" \
-        --prefix QML_IMPORT_PATH : "${qtEnv}/${qt6.qtbase.qtQmlPrefix}"
+        --prefix QML_IMPORT_PATH : "${qtEnv}/${qt6.qtbase.qtQmlPrefix}" \
+        --prefix LIBRARY_PATH : "${qtEnv}/lib" \
+        --prefix LD_LIBRARY_PATH : "${qtEnv}/lib"
     '';
 
     meta = {
