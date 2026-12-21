@@ -218,6 +218,7 @@
       unstable.deskflow
 
       # weylus
+      davinci-resolve
       krita
       ai-krita
       gimp-with-plugins
