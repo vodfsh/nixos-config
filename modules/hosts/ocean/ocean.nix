@@ -39,8 +39,6 @@
         autoLogin.user = "vodfsh";
       };
 
-      programs.kdeconnect.enable = true;
-
       services.syncthing = {
         openDefaultPorts = true;
         enable = true;
