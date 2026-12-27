@@ -69,8 +69,8 @@
 
       #uni
       unstable.opencode
-      jetbrains.idea
-      jetbrains.rider
+      intellij-idea
+      rider
       icu
       (with dotnetCorePackages;
         combinePackages [

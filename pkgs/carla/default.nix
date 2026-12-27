@@ -2,7 +2,6 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  fetchpatch2,
   alsa-lib,
   file,
   fluidsynth,
@@ -12,43 +11,31 @@
   libsndfile,
   pkg-config,
   python3Packages,
+  libsForQt5,
   which,
-  gtk2 ? null,
   gtk3 ? null,
-  qtbase ? null,
   withFrontend ? true,
-  withGtk2 ? true,
   withGtk3 ? true,
   withQt ? true,
-  wrapQtAppsHook ? null,
 }:
-assert withQt -> qtbase != null;
-assert withQt -> wrapQtAppsHook != null;
+assert withQt -> libsForQt5.qtbase != null;
+assert withQt -> libsForQt5.wrapQtAppsHook != null;
   stdenv.mkDerivation (finalAttrs: {
     pname = "carla";
-    version = "2.5.9";
+    version = "2.5.10";
 
     src = fetchFromGitHub {
       owner = "falkTX";
       repo = "carla";
-      rev = "v${finalAttrs.version}";
-      hash = "sha256-FM/6TtNhDml1V9C5VisjLcZ3CzXsuwCZrsoz4yP3kI8=";
+      tag = "v${finalAttrs.version}";
+      hash = "sha256-21QaFCIjGjRTcJtf2nwC5RcVJF8JgcFPIbS8apvf9tw=";
     };
-
-    patches = [
-      (fetchpatch2 {
-        # https://github.com/falkTX/Carla/pull/1933
-        name = "prefer-pyliblo3-over-pyliblo.patch";
-        url = "https://github.com/falkTX/Carla/commit/a81a2a545d2529233a6e0faa776fbd2d851442fb.patch?full_index=1";
-        hash = "sha256-CHK3Aq/W9PdfMGsJunLN/WAxOmWJHc0jr/3TdEaIcMM=";
-      })
-    ];
 
     nativeBuildInputs = [
       python3Packages.wrapPython
       pkg-config
       which
-      wrapQtAppsHook
+      libsForQt5.wrapQtAppsHook
     ];
 
     pythonPath = with python3Packages;
@@ -68,8 +55,7 @@ assert withQt -> wrapQtAppsHook != null;
         libpulseaudio
         libsndfile
       ]
-      ++ lib.optional withQt qtbase
-      ++ lib.optional withGtk2 gtk2
+      ++ lib.optional withQt libsForQt5.qtbase
       ++ lib.optional withGtk3 gtk3;
 
     propagatedBuildInputs = finalAttrs.pythonPath;
@@ -78,25 +64,19 @@ assert withQt -> wrapQtAppsHook != null;
 
     installFlags = ["PREFIX=$(out)"];
 
-    postPatch =
-      ''
-        # --with-appname="$0" is evaluated with $0=.carla-wrapped instead of carla. Fix that.
-        for file in $(grep -rl -- '--with-appname="$0"'); do
-            filename="$(basename -- "$file")"
-            substituteInPlace "$file" --replace '--with-appname="$0"' "--with-appname=\"$filename\""
-        done
-      ''
-      + lib.optionalString withGtk2 ''
-        # Will try to dlopen() libgtk-x11-2.0 at runtime when using the bridge.
-        substituteInPlace source/bridges-ui/Makefile \
-            --replace '$(CXX) $(OBJS_GTK2)' '$(CXX) $(OBJS_GTK2) -lgtk-x11-2.0'
-      '';
+    postPatch = ''
+      # --with-appname="$0" is evaluated with $0=.carla-wrapped instead of carla. Fix that.
+      for file in $(grep -rl -- '--with-appname="$0"'); do
+          filename="$(basename -- "$file")"
+          substituteInPlace "$file" --replace-fail '--with-appname="$0"' "--with-appname=\"$filename\""
+      done
+    '';
 
     dontWrapQtApps = true;
     postFixup = ''
       # Also sets program_PYTHONPATH and program_PATH variables
       wrapPythonPrograms
-      wrapPythonProgramsIn "$out/share/carla/resources" "$out $pythonPath"
+      wrapPythonProgramsIn "$out/share/carla/resources" "$out ''${pythonPath[*]}"
 
       find "$out/share/carla" -maxdepth 1 -type f -not -name "*.py" -print0 | while read -d "" f; do
         patchPythonScript "$f"
@@ -116,7 +96,7 @@ assert withQt -> wrapQtAppsHook != null;
       done
     '';
 
-    meta = with lib; {
+    meta = {
       homepage = "https://kx.studio/Applications:Carla";
       description = "Audio plugin host";
       longDescription = ''
@@ -125,8 +105,8 @@ assert withQt -> wrapQtAppsHook != null;
         It uses JACK as the default and preferred audio driver but also
         supports native drivers like ALSA, DirectSound or CoreAudio.
       '';
-      license = licenses.gpl2Plus;
-      maintainers = [maintainers.minijackson];
-      platforms = platforms.linux;
+      license = lib.licenses.gpl2Plus;
+      maintainers = with lib.maintainers; [minijackson];
+      platforms = lib.platforms.linux;
     };
   })
