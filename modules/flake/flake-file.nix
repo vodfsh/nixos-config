@@ -14,10 +14,10 @@ in {
     };
     flake-file.url = "github:vic/flake-file";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixpkgs.url = "nixpkgs/nixos-26.05";
+    nixpkgs.url = "nixpkgs/nixos-26.11";
 
     nixos-hardware.url = "github:NixOS/nixos-hardware/master";
   };
