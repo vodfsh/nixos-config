@@ -4,7 +4,6 @@
       enable = true;
       enable32Bit = true;
     };
-
     programs.steam = {
       enable = true;
       remotePlay.openFirewall = true; # Open ports in the firewall for Steam Remote Play
@@ -24,6 +23,8 @@
     programs.gamescope.package = pkgs.unstable.gamescope;
 
     environment.systemPackages = with pkgs; [
+      heroic
+
       steamcmd
       lsfg-vk
       lsfg-vk-ui
